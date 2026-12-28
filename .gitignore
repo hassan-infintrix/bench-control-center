@@ -1,0 +1,12 @@
+node_modules/
+dist/
+build/
+backend/.venv/
+**/__pycache__/
+.pytest_cache/
+src-tauri/target/
+src-tauri/gen/
+src-tauri/binaries/
+*.db
+src-tauri/backend-dist/
+.claude/

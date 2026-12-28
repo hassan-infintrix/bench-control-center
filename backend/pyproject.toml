@@ -1,0 +1,26 @@
+[project]
+name = "bench-control-center-backend"
+version = "0.1.0"
+description = "Local FastAPI backend for Bench Control Center"
+requires-python = ">=3.11"
+dependencies = [
+  "fastapi>=0.115",
+  "uvicorn>=0.30",
+  "websockets>=12",
+  "sqlmodel>=0.0.22",
+  "pydantic>=2.7",
+  "psutil>=5.9",
+  "keyring>=25",
+  "packaging>=24",
+]
+
+[dependency-groups]
+dev = ["pytest>=8", "pytest-asyncio>=0.24", "httpx>=0.27", "pyinstaller>=6.10"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.setuptools.packages.find]
+include = ["app*"]
