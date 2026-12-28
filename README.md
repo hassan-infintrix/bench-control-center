@@ -5,23 +5,50 @@ sites, apps and Git repositories visually, using the real `bench` CLI underneath
 
 ![brand](docs/brand-board.png)
 
-## Install (no terminal needed)
-1. Download the installer for your system from **Releases** (`.deb` / `.AppImage` / `.rpm` on Linux, `.dmg` on macOS, `.msi` / `.exe` on Windows).
-2. Open it, then launch **Bench Control Center** from your app menu (right-click → pin to the dock).
-3. On first launch the app checks for Git, Python, the Bench CLI, Node, Yarn, MariaDB and Redis. Anything it can install without
-   admin rights (Bench CLI, Yarn, Python 3.14) is one click; for system packages it shows the exact command to copy.
-   Then it finds your benches — all inside the app.
+## Install
 
-Linux from source (this repo): `scripts/build-backend.sh && npm install && npm run tauri build -- --bundles deb && scripts/install-local.sh`.
+Go to the repository's **Releases** page and download the file for your system from the latest release. (While a release is
+still a draft or the repository is private, it is visible only to people with access to the repository.)
+
+| System | File | How to install |
+|---|---|---|
+| Ubuntu / Debian | `Bench.Control.Center_<version>_amd64.deb` | Double-click it and press Install, or run `sudo apt install ./Bench.Control.Center_*_amd64.deb` (apt also fetches the WebKit/GTK libraries it needs). |
+| Fedora / RHEL / openSUSE | `Bench.Control.Center-<version>-1.x86_64.rpm` | Open it with your software installer, or `sudo dnf install ./Bench.Control.Center-*.rpm`. |
+| Any Linux | `Bench.Control.Center_<version>_amd64.AppImage` | Right-click → Properties → allow executing (or `chmod +x` it), then double-click. |
+| macOS (Apple Silicon: M1/M2/M3/M4) | `…_aarch64.dmg` | Open the `.dmg`, drag the app to **Applications**. |
+| macOS (Intel) | `…_x64.dmg` | Same as above. |
+| Windows | `…_x64-setup.exe` or `…_x64_en-US.msi` | Run it and follow the installer. Frappe Bench itself needs WSL on Windows (see *Platforms*). |
+
+The installers are not code-signed yet, so your OS may warn you the first time:
+- **macOS:** if it says the app "can't be opened", right-click the app → **Open** → **Open** (once). Or System Settings → Privacy & Security → **Open Anyway**.
+- **Windows:** SmartScreen → **More info** → **Run anyway**.
+- **Linux:** no warning.
+
+### First launch (everything happens inside the app)
+1. Open **Bench Control Center** from your application menu (Linux: right-click its icon → *Add to Favorites* to pin it to the dock; macOS: drag it to the Dock).
+2. **Check your system** — the app looks for Git, Python 3.14, the Bench CLI, Node.js, Yarn, MariaDB and Redis.
+   - Items it can install without admin rights (Bench CLI, Yarn, Python 3.14) have an **Install** button with live progress.
+   - Items that need admin rights (Git, Node.js, MariaDB, Redis) show the exact command for your package manager with a **Copy** button
+     and an **Open a terminal** button. Paste, run it, come back — the list refreshes by itself.
+3. **Find your benches** — the folder box is pre-filled with your home folder; press **Scan** and **Register** the benches you want
+   (or use *Add a bench manually* / *Create a new bench*). Nothing is scanned until you press Scan.
+4. You're in. Use **Overview**, **Benches**, **Sites**, **Apps**, **Repositories** and **Operations**; press `Ctrl/⌘ + K` to search.
+
+Your settings and history are stored locally (Linux: `~/.local/share/bench-control-center`). Nothing is uploaded anywhere.
+
+### Uninstall
+Linux: `sudo apt remove bench-control-center` (or delete the AppImage). macOS: delete the app. Windows: *Apps & features*. Your benches are never touched.
+
+Building from source on Linux: `scripts/build-backend.sh && npm install && npm run tauri build -- --bundles deb && scripts/install-local.sh`.
 
 ## Status
 See [STATUS.md](STATUS.md) for the honest done / not done / unverified list. Short version: discovery, operations engine,
 site/app/repo workflows and the UI are implemented and covered by automated tests (backend 76, frontend 15). Mutating
 operations were also verified against a real disposable Frappe v16 bench (see STATUS).
 
-## Supported platforms / Frappe versions
-- Linux (developed and built here), macOS (code paths present, untested), Windows: Bench itself is not supported natively
-  on Windows; the app says so in About. Benches inside WSL are not managed from a native Windows process.
+## Platforms
+- **Linux:** developed and tested here (Ubuntu 24.04). **macOS / Windows:** installers are built by CI but have not been tested on real machines.
+  Frappe Bench itself is not supported natively on Windows; the app says so in About, and WSL benches are not managed from a native Windows process.
 - Frappe v16 is the target. v15 benches are discovered and shown with a "unsupported" qualifier; mutating actions are untested there.
 
 ## Development setup
