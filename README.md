@@ -43,7 +43,7 @@ Building from source on Linux: `scripts/build-backend.sh && npm install && npm r
 
 ## Status
 See [STATUS.md](STATUS.md) for the honest done / not done / unverified list. Short version: discovery, operations engine,
-site/app/repo workflows and the UI are implemented and covered by automated tests (backend 76, frontend 15). Mutating
+site/app/repo workflows and the UI are implemented and covered by automated tests (backend 80, frontend 18). Mutating
 operations were also verified against a real disposable Frappe v16 bench (see STATUS).
 
 ## Platforms

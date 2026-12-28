@@ -7,7 +7,7 @@
 - Per-launch token auth, Host/CORS restriction, loopback-only binding on an OS-assigned port, stdin-watch for parent death.
 - Frontend: all 8 pages, command palette, onboarding, create-site wizard (7 steps), get/install/uninstall app, restore/delete
   confirmations, live log viewer, settings, light/dark theme.
-- Tests: backend 76 (pytest, fake `bench` executable), frontend 15 (vitest).
+- Tests: backend 80 (pytest, fake `bench` executable), frontend 18 (vitest).
 - Discovery verified read-only against a real v16 bench (`~/alpine-bench`) and a v15 bench.
 - PyInstaller backend (onedir, shipped as a Tauri resource) builds and runs; Tauri release build produced a .deb (69 MB).
 - Verified on this machine: launching the installed binary starts the backend (~1.9 s to ready), and quitting the app stops it (no stray processes). Per-user install with menu icon: `scripts/install-local.sh`.
