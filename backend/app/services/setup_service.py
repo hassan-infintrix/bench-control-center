@@ -16,8 +16,9 @@ from .errors import Conflict, NotFound, ServiceError
 from .execution_service import CommandSpec, OperationRequest, get_execution_service
 
 PM_COMMANDS = {
-    "apt": {"git": "sudo apt install -y git", "node": "sudo apt install -y nodejs npm", "redis": "sudo apt install -y redis-server",
-            "mariadb": "sudo apt install -y mariadb-server && sudo systemctl enable --now mariadb", "python": "sudo apt install -y python3 python3-venv python3-pip"},
+    "apt": {"git": "sudo apt install -y git", "node": "sudo snap install node --classic --channel=22", "redis": "sudo apt install -y redis-server",
+            "mariadb": "sudo apt install -y mariadb-server && sudo systemctl enable --now mariadb", "python": "sudo apt install -y python3 python3-venv python3-pip",
+            "build": "sudo apt install -y build-essential python3-dev pkg-config libmariadb-dev libffi-dev libssl-dev"},
     "dnf": {"git": "sudo dnf install -y git", "node": "sudo dnf install -y nodejs npm", "redis": "sudo dnf install -y redis && sudo systemctl enable --now redis",
             "mariadb": "sudo dnf install -y mariadb-server && sudo systemctl enable --now mariadb", "python": "sudo dnf install -y python3 python3-pip"},
     "pacman": {"git": "sudo pacman -S --needed git", "node": "sudo pacman -S --needed nodejs npm", "redis": "sudo pacman -S --needed redis && sudo systemctl enable --now redis",
@@ -38,6 +39,20 @@ def package_manager() -> str | None:
         if which({"apt": "apt-get"}.get(pm, pm)):
             return pm
     return None
+
+
+PM_COMMANDS["dnf"]["build"] = "sudo dnf install -y gcc gcc-c++ make python3-devel pkgconf-pkg-config mariadb-connector-c-devel libffi-devel openssl-devel"
+PM_COMMANDS["pacman"]["build"] = "sudo pacman -S --needed base-devel pkgconf mariadb-libs libffi openssl"
+PM_COMMANDS["zypper"]["build"] = "sudo zypper install -y gcc gcc-c++ make python3-devel pkg-config libmariadb-devel libffi-devel libopenssl-devel"
+PM_COMMANDS["brew"]["build"] = "brew install pkg-config mariadb-connector-c openssl"
+PM_COMMANDS["winget"]["build"] = "Use WSL: sudo apt install -y build-essential python3-dev pkg-config libmariadb-dev"
+
+# After installing MariaDB on Ubuntu/Debian the root account uses socket auth; Frappe needs a root password + utf8mb4.
+MARIADB_SETUP_APT = [
+    "sudo tee /etc/mysql/mariadb.conf.d/99-frappe.cnf >/dev/null <<'EOF'\n[mysqld]\ncharacter-set-client-handshake = FALSE\ncharacter-set-server = utf8mb4\ncollation-server = utf8mb4_unicode_ci\n\n[mysql]\ndefault-character-set = utf8mb4\nEOF",
+    "sudo systemctl restart mariadb",
+    "sudo mariadb -e \"ALTER USER 'root'@'localhost' IDENTIFIED BY 'CHOOSE_A_PASSWORD'; FLUSH PRIVILEGES;\"",
+]
 
 
 def _manual(pm: str | None, key: str, fallback: str) -> dict[str, Any]:
@@ -64,6 +79,14 @@ def _port_open(port: int) -> bool:
             return True
     except OSError:
         return False
+
+
+def _mariadb_fix(pm: str | None) -> dict[str, Any]:
+    fix = _manual(pm, "mariadb", "Install MariaDB 10.6+.")
+    if pm == "apt":
+        fix["commands"] += MARIADB_SETUP_APT
+        fix["note"] = "Run these in order. Replace CHOOSE_A_PASSWORD with a password you will remember — the app asks for it when creating sites."
+    return fix
 
 
 def check() -> dict[str, Any]:
@@ -111,11 +134,19 @@ def check() -> dict[str, Any]:
     up = _port_open(3306) or any(Path(p).exists() for p in ("/var/run/mysqld/mysqld.sock", "/run/mysqld/mysqld.sock", "/tmp/mysql.sock"))
     add("mariadb", "MariaDB server", "ok" if (mdb and up) else "warning" if mdb else "missing",
         "Running" if up else ("Installed but not running — start it (e.g. `sudo systemctl start mariadb`)." if mdb else "Needed for MariaDB sites (SQLite/PostgreSQL sites don't need it)."),
-        False, None if (mdb and up) else _manual(pm, "mariadb", "Install MariaDB 10.6+."), _ver(mdb, ["--version"]))
+        False, None if (mdb and up) else _mariadb_fix(pm), _ver(mdb, ["--version"]))
 
     r = which("redis-server")
     add("redis", "Redis", "ok" if r else "missing", r or "Needed by bench start, migrate and cache operations.", False,
         None if r else _manual(pm, "redis", "Install Redis."), _ver(r, ["--version"]))
+
+    gcc, pkgc = which("gcc") or which("cc"), which("pkg-config") or which("pkgconf")
+    hdr = any(Path(p).exists() for p in ("/usr/include/mariadb/mysql.h", "/usr/include/mysql/mysql.h", "/opt/homebrew/include/mariadb/mysql.h"))
+    build_ok = bool(gcc and pkgc and hdr)
+    miss = [n for n, ok in (("C compiler", gcc), ("pkg-config", pkgc), ("MariaDB client headers", hdr)) if not ok]
+    add("build", "Build tools (to create new benches)", "ok" if build_ok else "warning",
+        "Compiler, pkg-config and MariaDB headers found." if build_ok else "Missing: " + ", ".join(miss) + ". Only needed when creating a new bench.",
+        False, None if build_ok else _manual(pm, "build", "Install a C compiler, pkg-config and the MariaDB client development headers."))
 
     ready = all(i["status"] == "ok" for i in items if i["required"])
     return {"items": items, "ready": ready, "package_manager": pm, "home": str(Path.home()), "os": sys.platform,

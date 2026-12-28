@@ -56,7 +56,7 @@ export function SystemCheck({ compact }: { compact?: boolean }) {
               {i.fix?.kind === "manual" && (
                 <div className="space-y-1.5 pl-7">
                   <p className="text-xs text-muted">This needs administrator rights, so run it yourself in a terminal:</p>
-                  {i.fix.commands.map((c) => <div key={c} className="flex items-center gap-2 rounded-md border border-line bg-bg px-2.5 py-1.5"><code className="mono flex-1 break-all">{c}</code><Button size="icon" variant="ghost" aria-label="Copy command" onClick={() => copy(c)}><Copy className="h-3.5 w-3.5" /></Button></div>)}
+                  {i.fix.commands.map((c) => <div key={c} className="flex items-center gap-2 rounded-md border border-line bg-bg px-2.5 py-1.5"><code className="mono flex-1 whitespace-pre-wrap break-all">{c}</code><Button size="icon" variant="ghost" aria-label="Copy command" onClick={() => copy(c)}><Copy className="h-3.5 w-3.5" /></Button></div>)}
                   {i.fix.note && <p className="text-xs text-muted">{i.fix.note}</p>}
                   {data.terminal_available && i.fix.commands.length > 0 && <Button size="sm" loading={term.isPending} onClick={() => term.mutate()}><Terminal className="h-3 w-3" />Open a terminal</Button>}
                   <p className="text-xs text-muted">Then come back here — this list refreshes automatically.</p>

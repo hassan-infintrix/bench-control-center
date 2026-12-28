@@ -16,6 +16,9 @@ def test_check_reports_missing_with_fixes(monkeypatch):
     assert items["bench"]["fix"]["kind"] == "auto" and items["yarn"]["fix"]["kind"] == "auto"
     assert items["python"]["status"] == "warning" and items["python"]["fix"]["kind"] == "auto"  # needs 3.14, uv can fetch it
     assert items["mariadb"]["fix"]["kind"] == "manual" and not items["mariadb"]["required"]
+    assert any("ALTER USER" in c for c in items["mariadb"]["fix"]["commands"])  # Ubuntu root needs a password for Frappe
+    assert "snap install node" in items["node"]["fix"]["commands"][0]  # apt's nodejs is too old on 22.04
+    assert items["build"]["status"] == "warning" and "libmariadb-dev" in items["build"]["fix"]["commands"][0]
 
 
 def test_recipes_are_fixed_argv_lists(monkeypatch):
