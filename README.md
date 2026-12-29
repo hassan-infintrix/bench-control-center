@@ -17,14 +17,14 @@ Whenever you see a grey command box, you copy it, paste it into a **Terminal** a
 1. Sign in to GitHub in your browser with an account that has access to this repository
    (`https://github.com/hassan-infintrix/bench-control-center`). If you see "404", ask the owner to invite you.
 2. Click **Releases** (right side of the repository page) → open the latest release → under **Assets** download
-   **`Bench.Control.Center_0.1.0_amd64.deb`**. (If you are told the release is a draft, ask the owner to publish it or to give you write access.)
+   **`Bench.Control.Center_0.1.1_amd64.deb`**. (If you are told the release is a draft, ask the owner to publish it or to give you write access.)
    It is saved in your **Downloads** folder.
 
 ### Step 2 — Install it
 Open a Terminal and run:
 ```bash
 cd ~/Downloads
-sudo apt install ./Bench.Control.Center_0.1.0_amd64.deb
+sudo apt install ./Bench.Control.Center_0.1.1_amd64.deb
 ```
 Type your password, press `Y` if asked, and wait until it finishes. (Alternative: double-click the `.deb` file in *Files* and press **Install**.)
 

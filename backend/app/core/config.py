@@ -7,7 +7,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 APP_ID = "bench-control-center"
-APP_VERSION = "0.1.0"
+APP_VERSION = "0.1.1"
 
 
 def data_dir() -> Path:

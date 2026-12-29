@@ -1,6 +1,6 @@
 [project]
 name = "bench-control-center-backend"
-version = "0.1.0"
+version = "0.1.1"
 description = "Local FastAPI backend for Bench Control Center"
 requires-python = ">=3.11"
 dependencies = [

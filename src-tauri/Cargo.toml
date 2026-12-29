@@ -1,6 +1,6 @@
 [package]
 name = "bench-control-center"
-version = "0.1.0"
+version = "0.1.1"
 description = "Visual control panel for local Frappe benches"
 edition = "2021"
 rust-version = "1.77"
